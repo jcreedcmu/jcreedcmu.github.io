@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.6/dist/katex.min.css" integrity="sha384-ZPe7yZ91iWxYumsBEOn7ieg8q/o+qh/hQpSaPow8T6BwALcXSCS6C6fSRPIAnTQs" crossorigin="anonymous">
+
+    <!-- The loading of KaTeX is deferred to speed up page rendering -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.6/dist/katex.min.js" integrity="sha384-ljao5I1l+8KYFXG7LNEA7DyaFvuvSCmedUf6Y6JI7LJqiu8q5dEivP2nDdFH31V4" crossorigin="anonymous"></script>
+
+    <!-- To automatically render math in text elements, include the auto-render extension: -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.6/dist/contrib/auto-render.min.js" integrity="sha384-+XBljXPPiv+OzfbB3cVmLHf4hdUFHlWNZN5spNQ7rmHTXpd7WvJum6fIACpNNfIR" crossorigin="anonymous"
+        onload="go(document.body);"></script>
+    <script src="diagrams.js"></script>
+    <style>
+      img {
+        max-width: 40em;
+      }
+      canvas {
+        margin-top: 2em;
+        margin-bottom: 2em;
+        display: block; width: 100%;
+        border: 1px solid black;
+      }
+      table.proof td {
+        padding-left: 50px;
+      }
+      body {
+        width: 40em;
+        margin-left: 10em;
+      }
+    </style>
+    <title>Spans as Colored Spaces</title>
+  </head>
+
+  <body>
+    <h1>Spans as Colored Spaces</h1>
+The other day I noticed a really simple and appealing interpretation of spans in HoTT. It relates to my earlier post about <a href="https://jcreedcmu.github.io/posts/2021-04-03/">Sealevel Logic</a>, and I think it makes for an even simpler encoding of braid groups in HoTT than what I was trying to do with parametricity <a href="https://jcreedcmu.github.io/posts/2022-05-22/">here</a> and <a href="https://jcreedcmu.github.io/posts/2025-08-16/">here</a>
+
+Consider a span $ A \leftarrow R \to B$. Because we're in HoTT, all of $A, R, B$ might have nontrivial homotopy structure. Think of $A$ as being "colored red" and $B$ as being "colored blue", and think of $R$ and the functions of the span as instructions for "how to glue the red and blue parts together". It shouldn't be surprising that this sounds like a pushout; a span is exactly the data we take a pushout of. But I'm taking the span seriously <i>as a first-class thing</i>. By not actually taking the pushout yet, I'm "remembering which parts were red and blue".
+<p>
+So let's look at some examples. If the span is trivial except for one side, it's just a one-colored space:
+<center><img src="diagram1.png"></center>
+I'm writing $S^1$ for the 1-dimensional sphere, i.e. the circle, and
+$S^1 \lor S^1$ as <a href="https://en.wikipedia.org/wiki/Wedge_sum">the wedge sum</a> of circles. If we simply glue two points together, I can draw it like this:
+<center><img src="diagram2.png"></center>
+And if we glue two points together <i>two different ways</i>, we get a circle
+that's colored red on one side and blue on the other:
+<center><img src="diagram3.png"></center>
+Notice that for all of these diagrams, if I actually take the pushout of the span, I get the type that results from erasing all the color distinctions in the picture. The pushout of $1 \leftarrow 1 \to 1$ is simply 1, and the "left red, right blue" disk becomes simply a disk. The pushout of $1 \leftarrow 2 \to 1$ is the circle, and the "left red, right blue" circle becomes simply a circle.
+<p>
+We can do long zigzag relations of red and blue elements:
+<center><img src="diagram4.png"></center>
+and we can construct shapes that are blue blobs sitting <i>inside</i> a red ambient space:
+<center><img src="diagram5.png"></center>
+Notice that again the pushouts of these last two spans are boring &mdash; they're contractible, even! &mdash; but the spans themselves are kind of interesting.
+More complicated gluings are possible, e.g.
+<center><img src="diagram6.png"></center>
+and this isn't even touching on diagrams that are harder to draw in two dimensions, like those involving $S^2$ or higher types still.
+
+<h2> Functions between Colored Spaces</h2>
+Here's where the Sealevel logic thinking comes back into play. I'd like a notion of function between colored spaces that both "feels appropriately homotopical" but which also "allows me to rewrite red into blue".
+<p>
+In particular, we should have examples of maps between colored spaces that are red-blue zigzags arising from <i>ordered maps</i> between finite linearly ordered sets. For example, this should depict the map from $\{0,1,2,3,4,5\}$ to $\{0,1,2,3,4,5,6\}$ which takes $0,1,2$ to $0$, $3$ to $2$, and $4,5$ to $5$.
+<center><img src="diagram7.png"></center>
+
+As a first step we define a <i>bordism</i> between from
+a span $A_1 \leftarrow R_1 \to B_1$ to a span
+$A_2 \leftarrow R_2 \to B_2$ to be a span
+$A_* \leftarrow R_* \to B_*$ making the following diagram
+commute:
+\[
+\begin{CD}
+A_1 @<<< R_1 @>>> B_1 \\
+@VVV @VVV @VVV \\
+A_* @<<< R_* @>>> B_* \\
+@AAA @AAA @AAA \\
+A_2 @<<< R_2 @>>> B_2
+\end{CD}
+\]
+In other words, it is just a cospan of spans. We can say
+a bordism is <i>functional</i> if the two indicated morphisms
+are iso and the two indicated squares are pushouts:
+\[\begin{CD}
+A_1 @<<< R_1 @>>> B_1 \\
+@| @VVV @V{\raisebox{-1.3em}{$\ulcorner\kern0.4em$}}VV \\
+A_* @<<< R_* @>>> B_* \\
+@AA{\raisebox{0.9em}{$\kern0.4em\lrcorner$}}A @AAA @| \\
+A_2 @<<< R_2 @>>> B_2
+\end{CD}\]
+I think this is really lovely and symmetric. The blue material,
+the "positive space", behaves like a function top to bottom,
+and symmetrically, the red material, the "empty space", behaves
+like a function bottom to top.
+<p>
+Here's how the example above plays out:
+<center><img src="diagram8.png"></center>
+
+Why do I think this is the right definition? The top left isomorphism
+says that the all empty (i.e. red) spaces in the overall function diagram must "flow up"
+and match up with empty spaces in the domain; the bottom left isomorphism
+says that all filled (i.e. blue) spaces in the overall function diagram must "flow down" and match up with filled spaces in the codomain.
+
+<center><img src="diagram9.png"></center>
+The top-right pushout is saying that the boundary between the red and the blue
+regions in the interior of the diagram together with the filled spaces in the domain, if you glue them together, is exactly the same information as the filled (blue) spaces in the overall diagram. (see the yellow region in the above suggestive picture on the left)
+Likewise, the bottom-left pushout is saying that the boundary between the red and the blue
+regions in the interior of the diagram together with the empty spaces in the codomain, form a homotopically equivalent description of the empty (red) spaces in the overall diagram (see the yellow region in the above suggestive picture on the right)
+<p>
+Consequently, I'm inclined to make the following conjecture. Let
+$\mathsf{line}(n)$ be the zigzag span $n+1 \leftarrow n+2 \to n$ that
+represents $n$ blue blobs surrounded by $n+1$ red blobs. Let
+$\textcolor{red}2$ be the span $2 \leftarrow 0 \to 0$. There is an
+evident map $\textcolor{red}2 \to \mathsf{line}(n)$ that takes the two
+points to the leftmost and rightmost red point of $\mathsf{line}(n)$.
+<p>
+<b>Conjecture</b>: The functional bordisms $f$ that make
+\[\begin{array}{c}
+\mathsf{line}(m) \xrightarrow{\quad f \quad} \mathsf{line}(n)  \\
+\nwarrow \quad \nearrow \\
+\textcolor{red}{2}
+\end{array}\]
+commute are in bijective correspondence with ordered maps from an $m$-element
+set to an $n$-element set.
+  </body>
+  <script>
+	 function go(body) { renderMathInElement( body, { strict: false,
+    trust: true, delimiters: [ {left: "$$", right: "$$", display:
+    true}, {left: "\\[", right: "\\]", display: true}, {left: "$",
+    right: "$", display: false}, {left: "\\(", right: "\\)", display: false} ],
+    macros: { "\\red": "\\textcolor{bd3b0a}",
+              "\\bx": "{\\bf{x}}",
+              "\\green": "\\textcolor{177818}",
+              "\\blue": "\\textcolor{5b37a9}",
+              "\\<": "\\langle",
+              "\\>": "\\rangle",
+              "\\adjust": "\\bigg|",
+              "\\rset": "\\mathsf {Type}",
+              "\\P": "{\\mathsf P}",
+              "\\C": "{\\mathbb C}",
+              "\\o": "\\circ",
+		        "\\B": "{\\mathsf B}",
+		        "\\cc": "\\mathop{::}",
+		        "\\ee": "\\varepsilon",
+		        "\\ms": "\\mathsf",
+		        "\\iso": "\\mathsf{iso}",
+		        "\\blet": "\\mathrel\\mathbf{unpack}",
+		        "\\bin": "\\mathrel\\mathbf{in}\\,",
+		        "\\binl": "\\mathbf{inl}\\,",
+		        "\\binr": "\\mathbf{inr}\\,",
+		        "\\x": "\\times",
+		        "\\wat": "\\bullet",
+		        "\\celse": "\\mathrel{|}",
+		        "\\st": "\\mathrel{|}",
+		        "\\rid": "\\mathrm{id}",
+		        "\\ll": "\\langle",
+		        "\\rr": "\\rangle",
+              "\\cqed": "\\ \\, \u25a0",
+            } } );
+
+	                   }
+
+    function jump(h){
+      var url = location.href;
+      location.href = "#"+h;
+      history.replaceState(null,null,url);
+    }
+
+  </script>
+
+</html>
